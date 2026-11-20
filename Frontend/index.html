@@ -1,0 +1,736 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgriSmart | Crop Recommendation</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
+
+:root {
+    --green: #23764b;
+    --green-dark: #174d34;
+    --green-light: #e9f5ed;
+    --text: #20342a;
+    --muted: #718078;
+    --border: #e7ece8;
+    --white: #ffffff;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'DM Sans', sans-serif;
+    background: #f5f8f5;
+    color: var(--text);
+}
+
+.app {
+    min-height: 100vh;
+    display: flex;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 245px;
+    background: #173e2c;
+    color: white;
+    padding: 30px 22px;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    height: 100vh;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 48px;
+}
+
+.logo-icon {
+    width: 42px;
+    height: 42px;
+    background: #d8f0df;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+}
+
+.logo h2 {
+    font-family: 'Manrope', sans-serif;
+    font-size: 19px;
+}
+
+.logo span {
+    color: #a5d6b5;
+}
+
+.nav-label {
+    color: #91b19c;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    margin-bottom: 14px;
+}
+
+.nav-item {
+    padding: 13px 15px;
+    border-radius: 12px;
+    margin-bottom: 9px;
+    color: #d1e3d6;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    font-size: 14px;
+}
+
+.nav-item.active {
+    background: #2b6346;
+    color: white;
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+    padding: 18px;
+    background: #214d37;
+    border-radius: 16px;
+}
+
+.sidebar-bottom p {
+    font-size: 13px;
+    line-height: 1.6;
+    color: #d5e6d9;
+}
+
+.sidebar-bottom .tip {
+    font-size: 20px;
+    margin-bottom: 10px;
+}
+
+/* Main */
+.main {
+    margin-left: 245px;
+    width: calc(100% - 245px);
+    padding: 34px 45px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 32px;
+}
+
+.topbar h1 {
+    font-family: 'Manrope', sans-serif;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.topbar p {
+    color: var(--muted);
+    font-size: 14px;
+    margin-top: 6px;
+}
+
+.profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: white;
+    padding: 9px 14px;
+    border: 1px solid var(--border);
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.profile-icon {
+    width: 34px;
+    height: 34px;
+    background: var(--green-light);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+}
+
+/* Hero */
+.hero {
+    background: linear-gradient(115deg, #215d3d, #3a9560);
+    border-radius: 24px;
+    padding: 34px;
+    color: white;
+    margin-bottom: 30px;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero::after {
+    content: "🌱";
+    position: absolute;
+    font-size: 145px;
+    right: 45px;
+    bottom: -25px;
+    opacity: 0.16;
+}
+
+.hero-tag {
+    background: rgba(255,255,255,0.17);
+    display: inline-block;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    margin-bottom: 16px;
+}
+
+.hero h2 {
+    font-family: 'Manrope', sans-serif;
+    font-size: 27px;
+    line-height: 1.4;
+    max-width: 540px;
+    margin-bottom: 10px;
+}
+
+.hero p {
+    color: #d9eddf;
+    font-size: 14px;
+    line-height: 1.7;
+    max-width: 500px;
+}
+
+/* Section */
+.section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.section-head h2 {
+    font-family: 'Manrope', sans-serif;
+    font-size: 19px;
+}
+
+.section-head p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+.badge {
+    background: var(--green-light);
+    color: var(--green);
+    padding: 8px 12px;
+    border-radius: 25px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* Input cards */
+.input-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 17px;
+}
+
+.input-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    padding: 20px;
+    transition: 0.2s;
+}
+
+.input-card:hover {
+    border-color: #b6d9c1;
+    transform: translateY(-2px);
+}
+
+.card-icon {
+    width: 39px;
+    height: 39px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: #edf6ef;
+    font-size: 20px;
+    margin-bottom: 15px;
+}
+
+.input-card label {
+    display: block;
+    font-weight: 600;
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+
+.input-card small {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 14px;
+}
+
+.input-card input {
+    width: 100%;
+    border: 1px solid #e2e9e3;
+    background: #f9fbf9;
+    border-radius: 10px;
+    padding: 12px;
+    outline: none;
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--text);
+}
+
+.input-card input:focus {
+    border-color: #4d9968;
+    box-shadow: 0 0 0 3px rgba(77,153,104,0.12);
+}
+
+.action-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 25px;
+}
+
+.predict-btn {
+    border: none;
+    background: var(--green);
+    color: white;
+    padding: 15px 26px;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.predict-btn:hover {
+    background: var(--green-dark);
+    transform: translateY(-1px);
+}
+
+.predict-btn:disabled {
+    opacity: 0.65;
+    cursor: wait;
+}
+
+.reset-btn {
+    background: white;
+    border: 1px solid var(--border);
+    padding: 14px 20px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-family: inherit;
+    color: var(--muted);
+}
+
+.note {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* Result */
+.result {
+    display: none;
+    margin-top: 28px;
+    padding: 26px;
+    border-radius: 20px;
+    border: 1px solid #cde5d3;
+    background: linear-gradient(135deg, #eff8f1, white);
+}
+
+.result.show {
+    display: block;
+    animation: appear 0.4s ease;
+}
+
+@keyframes appear {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.result-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--green);
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+}
+
+.result-crop {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+}
+
+.result-icon {
+    width: 75px;
+    height: 75px;
+    background: #d8eddd;
+    border-radius: 22px;
+    display: grid;
+    place-items: center;
+    font-size: 35px;
+}
+
+.result h3 {
+    font-family: 'Manrope', sans-serif;
+    font-size: 26px;
+    text-transform: capitalize;
+}
+
+.result p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 7px;
+    line-height: 1.6;
+}
+
+.error {
+    color: #a33c3c;
+    background: #fff1f1;
+    border: 1px solid #f2d0d0;
+    padding: 14px;
+    border-radius: 12px;
+    margin-top: 20px;
+    display: none;
+}
+
+.footer {
+    text-align: center;
+    color: #8b978f;
+    font-size: 12px;
+    margin-top: 35px;
+    padding-bottom: 20px;
+}
+
+/* Responsive */
+@media(max-width:1100px) {
+    .input-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .main { padding: 25px; }
+}
+
+@media(max-width:700px) {
+    .sidebar { display: none; }
+    .main { margin-left: 0; width: 100%; padding: 20px; }
+    .topbar h1 { font-size: 20px; }
+    .profile { display: none; }
+    .hero { padding: 25px; }
+    .hero h2 { font-size: 22px; }
+    .hero::after { right: -15px; font-size: 110px; }
+    .input-grid { grid-template-columns: 1fr; }
+    .section-head { align-items: flex-start; gap: 10px; }
+    .action-row { flex-direction: column; align-items: stretch; }
+    .predict-btn, .reset-btn { width: 100%; }
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<!-- Sidebar -->
+<aside class="sidebar">
+    <div class="logo">
+        <div class="logo-icon">🌿</div>
+        <h2>Agri<span>Smart</span></h2>
+    </div>
+
+    <div class="nav-label">MENU</div>
+    <div class="nav-item active">🌱 &nbsp; Crop Prediction</div>
+    <div class="nav-item">📊 &nbsp; Soil Analysis</div>
+    <div class="nav-item">🌦️ &nbsp; Climate Inputs</div>
+
+    <div class="sidebar-bottom">
+        <div class="tip">💡</div>
+        <p><strong>Smart Farming</strong><br>
+        Data-driven crop suggestions using soil and climate parameters.</p>
+    </div>
+</aside>
+
+<!-- Main -->
+<main class="main">
+
+    <div class="topbar">
+        <div>
+            <h1>Crop Recommendation</h1>
+            <p>Discover a suitable crop using your soil & climate data.</p>
+        </div>
+
+        <div class="profile">
+            <div class="profile-icon">👨‍🌾</div>
+            <span>Farm Dashboard</span>
+        </div>
+    </div>
+
+    <section class="hero">
+        <div class="hero-tag">✦ Machine Learning Powered</div>
+        <h2>Grow smarter.<br>Make better crop decisions.</h2>
+        <p>Enter your soil nutrients and environmental conditions.
+        Our trained machine learning model will predict a crop
+        based on the dataset patterns.</p>
+    </section>
+
+    <div class="section-head">
+        <div>
+            <h2>Environmental & Soil Data</h2>
+            <p>Enter the 8 parameters below</p>
+        </div>
+        <div class="badge">8 Parameters</div>
+    </div>
+
+    <form id="cropForm">
+        <div class="input-grid">
+
+            <div class="input-card">
+                <div class="card-icon">🧪</div>
+                <label for="N">Nitrogen (N)</label>
+                <small>Soil nitrogen value</small>
+                <input type="number" id="N" step="any" placeholder="e.g. 90" required>
+            </div>
+
+            <div class="input-card">
+                <div class="card-icon">⚗️</div>
+                <label for="P">Phosphorus (P)</label>
+                <small>Soil phosphorus value</small>
+                <input type="number" id="P" step="any" placeholder="e.g. 42" required>
+            </div>
+
+            <div class="input-card">
+                <div class="card-icon">🔬</div>
+                <label for="K">Potassium (K)</label>
+                <small>Soil potassium value</small>
+                <input type="number" id="K" step="any" placeholder="e.g. 43" required>
+            </div>
+
+            <div class="input-card">
+                <div class="card-icon">🌡️</div>
+                <label for="temperature">Temperature</label>
+                <small>Temperature in °C</small>
+                <input type="number" id="temperature" step="any" placeholder="e.g. 25" required>
+            </div>
+
+            <div class="input-card">
+                <div class="card-icon">💧</div>
+                <label for="humidity">Humidity</label>
+                <small>Humidity percentage / dataset value</small>
+                <input type="number" id="humidity" step="any" placeholder="e.g. 80" required>
+            </div>
+
+            <div class="input-card">
+                <div class="card-icon">🧫</div>
+                <label for="ph">Soil pH</label>
+                <small>Soil acidity / alkalinity</small>
+                <input type="number" id="ph" step="any" placeholder="e.g. 6.5" required>
+            </div>
+
+            <div class="input-card">
+                <div class="card-icon">🧂</div>
+                <label for="soil_salinity">Soil Salinity</label>
+                <small>Salinity value used by dataset</small>
+                <input type="number" id="soil_salinity" step="any" placeholder="e.g. 1.0" required>
+            </div>
+
+            <div class="input-card">
+                <div class="card-icon">🌧️</div>
+                <label for="rainfall">Rainfall</label>
+                <small>Rainfall value used by dataset</small>
+                <input type="number" id="rainfall" step="any" placeholder="e.g. 200" required>
+            </div>
+
+        </div>
+
+        <div class="action-row">
+            <button class="predict-btn" id="predictBtn" type="submit">
+                🌱 &nbsp; Predict Suitable Crop
+            </button>
+
+            <button class="reset-btn" type="reset">
+                Reset Inputs
+            </button>
+
+            <span class="note">
+                Prediction is based on your trained ML model.
+            </span>
+        </div>
+    </form>
+
+    <div class="error" id="errorBox"></div>
+
+    <div class="result" id="resultBox">
+        <div class="result-title">✦ MODEL PREDICTION</div>
+        <div class="result-crop">
+            <div class="result-icon">🌾</div>
+            <div>
+                <h3 id="cropName">Crop Name</h3>
+                <p>Your model's predicted crop for the entered parameters.</p>
+            </div>
+        </div>
+    </div>
+    <!-- Prediction History -->
+<section style="margin-top:30px;">
+
+    <div class="section-head">
+        <div>
+            <h2>Prediction History</h2>
+            <p>Your recent crop predictions</p>
+        </div>
+    </div>
+
+    <div style="background:white;border:1px solid #e7ece8;
+    border-radius:17px;padding:20px;overflow-x:auto;">
+
+        <table style="width:100%;border-collapse:collapse;
+        text-align:left;min-width:400px;">
+
+            <thead>
+                <tr style="color:#718078;font-size:12px;">
+                    <th style="padding:12px;">#</th>
+                    <th style="padding:12px;">Crop</th>
+                    <th style="padding:12px;">Temperature</th>
+                    <th style="padding:12px;">Rainfall</th>
+                </tr>
+            </thead>
+
+            <tbody id="historyBody">
+                <tr>
+                    <td colspan="4" style="padding:20px;
+                    text-align:center;color:#718078;">
+                        No predictions yet.
+                    </td>
+                </tr>
+            </tbody>
+
+        </table>
+    </div>
+</section>
+    <div class="footer">
+        AgriSmart · Crop Recommendation System · Machine Learning Project
+    </div>
+
+</main>
+</div>
+
+<script>
+const API_URL = "http://127.0.0.1:8000/predict";
+
+const form = document.getElementById("cropForm");
+const resultBox = document.getElementById("resultBox");
+const cropName = document.getElementById("cropName");
+const errorBox = document.getElementById("errorBox");
+const predictBtn = document.getElementById("predictBtn");
+
+form.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    resultBox.classList.remove("show");
+    errorBox.style.display = "none";
+
+    const inputData = {
+        N: Number(document.getElementById("N").value),
+        P: Number(document.getElementById("P").value),
+        K: Number(document.getElementById("K").value),
+        temperature: Number(document.getElementById("temperature").value),
+        humidity: Number(document.getElementById("humidity").value),
+        ph: Number(document.getElementById("ph").value),
+        soil_salinity: Number(document.getElementById("soil_salinity").value),
+        rainfall: Number(document.getElementById("rainfall").value)
+    };
+
+    predictBtn.disabled = true;
+    predictBtn.textContent = "⏳ Predicting...";
+
+    try {
+        const response = await fetch(API_URL, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(inputData)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.detail || "Prediction failed.");
+        }
+
+        cropName.textContent = result.predicted_crop;
+        // Add prediction to history
+const historyBody = document.getElementById("historyBody");
+
+if (!window.predictionHistory) {
+    window.predictionHistory = [];
+}
+
+window.predictionHistory.unshift({
+    crop: result.predicted_crop,
+    temperature: inputData.temperature,
+    rainfall: inputData.rainfall
+});
+
+historyBody.innerHTML = "";
+
+window.predictionHistory.forEach((item, index) => {
+
+    const row = document.createElement("tr");
+
+    row.style.borderTop = "1px solid #e7ece8";
+
+    const values = [
+        index + 1,
+        item.crop,
+        item.temperature + " °C",
+        item.rainfall
+    ];
+
+    values.forEach(value => {
+        const cell = document.createElement("td");
+        cell.style.padding = "14px 12px";
+        cell.textContent = value;
+        row.appendChild(cell);
+    });
+
+    historyBody.appendChild(row);
+});
+        resultBox.classList.add("show");
+
+        resultBox.scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+        });
+
+    } catch (error) {
+        errorBox.textContent =
+            "Unable to connect to the backend. Make sure FastAPI is running. " +
+            error.message;
+        errorBox.style.display = "block";
+
+    } finally {
+        predictBtn.disabled = false;
+        predictBtn.innerHTML = "🌱 &nbsp; Predict Suitable Crop";
+    }
+});
+
+form.addEventListener("reset", function() {
+    resultBox.classList.remove("show");
+    errorBox.style.display = "none";
+});
+</script>
+
+</body>
+</html>
