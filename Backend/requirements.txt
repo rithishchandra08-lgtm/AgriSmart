@@ -1,6 +1,9 @@
 fastapi
 uvicorn
-pandas
 numpy
+pandas
 scikit-learn
 joblib
+mysql-connector-python
+python-dotenv
+certifi

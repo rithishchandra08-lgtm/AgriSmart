@@ -1,32 +1,28 @@
+import certifi
+import mysql.connector
+from dotenv import load_dotenv
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
+from pathlib import Path
 import joblib
 import pandas as pd
+import os
+import traceback
 
-# 1. Create FastAPI application
+load_dotenv(Path(__file__).resolve().parent / ".env")
+
 app = FastAPI(title="AgriSmart Crop Recommendation API")
+app.add_middleware(CORSMiddleware, allow_origins=["*"],
+                   allow_methods=["*"], allow_headers=["*"])
 
-# 2. Allow frontend requests
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
-# 3. Load trained ML model
-model_data = joblib.load("crop_recommendation.pkl")
-
+model_data = joblib.load(Path(__file__).resolve().parent / "crop_recommendation.pkl")
 model = model_data["model"]
 features = model_data["features"]
-
 print("Model loaded successfully!")
 print("Model features:", features)
 
-
-# 4. Define input data structure
 class CropInput(BaseModel):
     N: float
     P: float
@@ -37,35 +33,80 @@ class CropInput(BaseModel):
     soil_salinity: float
     rainfall: float
 
-
-# 5. Home route
 @app.get("/")
 def home():
-    return {
-        "message": "AgriSmart Crop Recommendation API is running!"
-    }
+    return {"message": "AgriSmart Crop Recommendation API is running!"}
 
 
-# 6. Crop prediction route
+
+def get_db_connection():
+    return mysql.connector.connect(
+        host=os.environ["DB_HOST"],
+        port=int(os.environ["DB_PORT"]),
+        user=os.environ["DB_USER"],
+        password=os.environ["DB_PASSWORD"],
+        database=os.environ["DB_NAME"],
+        ssl_ca=certifi.where(),
+        ssl_verify_cert=True,
+        ssl_verify_identity=True
+    )
+
+
+def close_db(cursor, connection):
+    if cursor is not None:
+        try:
+            cursor.close()
+        except Exception:
+            traceback.print_exc()
+    if connection is not None:
+        try:
+            connection.close()
+        except Exception:
+            traceback.print_exc()
+
 @app.post("/predict")
 def predict_crop(data: CropInput):
+    input_data = pd.DataFrame([dict(data)])[features]
+    predicted_crop = str(model.predict(input_data)[0])
+    connection = None
+    cursor = None
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor()
+        cursor.execute("""INSERT INTO prediction_history
+            (nitrogen, phosphorus, potassium, temperature, humidity,
+             ph, soil_salinity, rainfall, recommended_crop)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)""",
+            (data.N, data.P, data.K, data.temperature, data.humidity,
+             data.ph, data.soil_salinity, data.rainfall, predicted_crop))
+        connection.commit()
+        print("Prediction saved successfully:", predicted_crop)
+    except Exception as error:
+        traceback.print_exc()
+        if connection is not None:
+            try:
+                connection.rollback()
+            except Exception:
+                traceback.print_exc()
+        raise HTTPException(status_code=500, detail="Crop was predicted, but saving it to the database failed. Check the Backend Terminal.") from error
+    finally:
+        close_db(cursor, connection)
+    return {"predicted_crop": predicted_crop, "database_saved": True}
 
-    input_data = pd.DataFrame([{
-        "N": data.N,
-        "P": data.P,
-        "K": data.K,
-        "temperature": data.temperature,
-        "humidity": data.humidity,
-        "ph": data.ph,
-        "soil_salinity": data.soil_salinity,
-        "rainfall": data.rainfall
-    }])
-
-    # Arrange inputs in the exact model feature order
-    input_data = input_data[features]
-
-    prediction = model.predict(input_data)
-
-    return {
-        "predicted_crop": str(prediction[0])
-    }
+@app.get("/history")
+def prediction_history():
+    connection = None
+    cursor = None
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor(dictionary=True)
+        cursor.execute("""SELECT id, nitrogen, phosphorus, potassium,
+            temperature, humidity, ph, soil_salinity, rainfall,
+            recommended_crop, created_at
+            FROM prediction_history ORDER BY id DESC""")
+        return cursor.fetchall()
+    except Exception as error:
+        traceback.print_exc()
+        raise HTTPException(status_code=500, detail="Unable to load history.") from error
+    finally:
+        close_db(cursor, connection)
