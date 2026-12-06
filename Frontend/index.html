@@ -383,10 +383,7 @@
         // Local frontend uses the local FastAPI server.
         // Hosted frontend uses the same-origin API.
 
-        const API = ['localhost', '127.0.0.1', '']
-            .includes(location.hostname)
-            ? 'https://agrismart-6u0a.onrender.com'
-            : location.origin;
+        const API = "https://agrismart-6u0a.onrender.com";
 
         // Shortcut for accessing HTML elements.
 
